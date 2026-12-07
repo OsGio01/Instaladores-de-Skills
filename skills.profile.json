@@ -1,0 +1,105 @@
+{
+  "profiles": {
+    "dev": {
+      "description": "Para programar en general: debug, tests, planes, buenas practicas.",
+      "include": ["systematic-debugging","test-driven-development","writing-plans","verification-before-completion","coding-standards","backend-patterns","mempalace","mempalace-recall"],
+      "exclude": []
+    },
+    "security": {
+      "description": "Para revisar seguridad y base de datos Postgres.",
+      "include": ["security-review","postgres-patterns"],
+      "exclude": []
+    },
+    "python": {
+      "description": "Para codigo y pruebas en Python.",
+      "include": ["python-patterns","python-testing"],
+      "exclude": []
+    },
+    "web": {
+      "description": "Para diseño de interfaz y pruebas en navegador.",
+      "include": ["frontend-design","browser-qa","webapp-testing"],
+      "exclude": []
+    },
+    "caveman": {
+      "description": "Para respuestas cortas y delegacion compacta.",
+      "include": ["cavecrew","caveman","caveman-commit","caveman-compress","caveman-explore","caveman-review","investigate-first","safe-refactor","surgical-patch"],
+      "exclude": []
+    },
+    "testing": {
+      "description": "Para escribir tests y verificar antes de terminar.",
+      "include": ["test-driven-development","verification-before-completion"],
+      "exclude": ["caveman"]
+    },
+    "gaming": {
+      "description": "Quita caveman e investigacion (menos ruido).",
+      "include": [],
+      "exclude": ["caveman","deep-research"]
+    },
+    "optimize": {
+      "description": "Para optimizar codigo y reducir lineas.",
+      "include": ["coding-standards","backend-patterns","verification-before-completion"],
+      "exclude": ["caveman","deep-research"]
+    },
+    "refactor": {
+      "description": "Para refactorizar sin romper nada.",
+      "include": ["systematic-debugging","coding-standards","verification-before-completion"],
+      "exclude": ["caveman"]
+    },
+    "review": {
+      "description": "Para revisar codigo y seguridad.",
+      "include": ["security-review","coding-standards"],
+      "exclude": ["caveman","deep-research"]
+    },
+    "minimal": {
+      "description": "Bloquea las skills mas ruidosas (caveman, investigacion, navegador).",
+      "include": [],
+      "exclude": ["caveman","deep-research","browser-qa","webapp-testing"]
+    },
+    "tokens": {
+      "description": "Solo caveman (ultra breve).",
+      "include": ["caveman"],
+      "exclude": []
+    },
+    "memory": {
+      "description": "Memoria persistente (MemPalace).",
+      "include": ["mempalace","mempalace-recall","mempalace-task"],
+      "exclude": []
+    },
+    "docs": {
+      "description": "Para escribir documentacion.",
+      "include": ["writing-plans"],
+      "exclude": ["caveman"]
+    },
+    "database": {
+      "description": "Para base de datos y Python.",
+      "include": ["postgres-patterns","python-patterns","python-testing"],
+      "exclude": []
+    },
+    "frontend": {
+      "description": "Solo diseño de interfaz (frontend).",
+      "include": ["frontend-design"],
+      "exclude": []
+    },
+    "debug": {
+      "description": "Para depurar y arreglar rapido.",
+      "include": ["systematic-debugging","investigate-first","surgical-patch","caveman-explore"],
+      "exclude": ["caveman"]
+    },
+    "quick": {
+      "description": "Lo minimo: caveman + arreglos quirurgicos.",
+      "include": ["caveman","surgical-patch"],
+      "exclude": []
+    },
+    "full": {
+      "description": "Todas las skills activas.",
+      "include": ["systematic-debugging","test-driven-development","writing-plans","verification-before-completion","frontend-design","webapp-testing","cavecrew","caveman","caveman-commit","caveman-compress","caveman-explore","caveman-review","investigate-first","safe-refactor","surgical-patch","security-review","backend-patterns","coding-standards","postgres-patterns","python-patterns","python-testing","deep-research","browser-qa","mempalace","mempalace-recall","mempalace-task"],
+      "exclude": []
+    },
+    "off": {
+      "description": "Todo apagado.",
+      "include": [],
+      "exclude": ["systematic-debugging","test-driven-development","writing-plans","verification-before-completion","frontend-design","webapp-testing","cavecrew","caveman","caveman-commit","caveman-compress","caveman-explore","caveman-review","investigate-first","safe-refactor","surgical-patch","security-review","backend-patterns","coding-standards","postgres-patterns","python-patterns","python-testing","deep-research","browser-qa","mempalace","mempalace-recall","mempalace-task"]
+    }
+  },
+  "default": "dev"
+}

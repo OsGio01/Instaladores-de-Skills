@@ -1,0 +1,32 @@
+﻿{
+  // Ejemplo de configuracion de OpenCode V2.
+  // Cambia <endpoint-freellm> y los IDs "default" por los reales de cada servicio.
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "freellm": {
+      "name": "FreeLLM",
+      "env": ["FREELLM_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://<endpoint-freellm>/v1"
+      },
+      "models": {
+        "default": {}
+      }
+    },
+    "free-claude-code": {
+      "name": "Free Claude Code",
+      "env": ["FREE_CLAUDE_CODE_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8082/v1"
+      },
+      "models": {
+        "default": {}
+      }
+    }
+  },
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" }
+  ]
+}

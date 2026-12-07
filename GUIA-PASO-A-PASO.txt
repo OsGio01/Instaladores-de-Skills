@@ -1,0 +1,251 @@
+GUIA PASO A PASO - Skills en OpenCode (Windows y Linux)
+
+1. REQUISITOS
+- Node.js 22.20 o superior (lo exige el CLI "npx skills").
+- OpenCode instalado.
+- Conexion a internet.
+
+Verifica:
+  Windows: node --version ; opencode --version
+  Linux:   node --version ; opencode --version
+
+2. INSTALAR LAS SKILLS (global, sin preguntas)
+
+Windows (recomendado usar los .cmd):
+  cd "D:\Instaladores de Skills\windows"
+  .\instalar-todo.cmd
+  (o solo instalar: .\instalar-skills.cmd)
+  (prueba sin instalar: .\instalar-skills.cmd -DryRun)
+
+Si prefieres PowerShell directo:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+
+Linux / macOS:
+  cd "/ruta/Instaladores de Skills/linux"
+  chmod +x *.sh
+  ./install.sh
+  (prueba: ./install.sh --dry-run)
+
+El instalador ejecuta, por cada repo:
+  npx --yes skills@latest add <repo> -g -a opencode -y --copy
+Eso instala en ~/.config/opencode/skills (global para OpenCode), sin menus.
+Si el clonado falla por red, usa como respaldo:
+  node tools/fetch-skills.mjs
+(descarga directa desde GitHub, tambien idempotente). OpenCode ademas detecta
+las skills que el CLI deja en ~/.agents/skills.
+
+3. CREAR/EDITAR opencode.jsonc
+
+Ruta:
+  Windows: C:\Users\<tu-usuario>\.config\opencode\opencode.jsonc
+  Linux:   ~/.config/opencode/opencode.jsonc
+
+Si no existe, apply-profile lo crea con:
+  {
+    "$schema": "https://opencode.ai/config.json"
+  }
+
+4. APLICAR UN PERFIL (activar/desactivar)
+
+Los scripts que MODIFICAN la activacion estan en la carpeta "cambiar".
+
+Windows:
+  cd "D:\Instaladores de Skills"
+  .\cambiar\windows\cambiar-skills.cmd -Profile dev   (MODIFICA: aplica perfil)
+  .\cambiar\windows\cambiar-skills.cmd -Profile dev+web   (MODIFICA: combina perfiles)
+  .\cambiar\windows\cambiar-skills.cmd                (MODIFICA: menu interactivo)
+  .\windows\ver-skills.cmd                    (SOLO LECTURA: perfil activo)
+  .\windows\ver-skills.cmd listar             (SOLO LECTURA: skills y efecto actual)
+  (compatibilidad: .\cambiar\windows\activar-skills.cmd -Profile dev / -Status / -List)
+
+Linux:
+  cd "/ruta/Instaladores de Skills/linux"
+  ../cambiar/linux/cambiar-skills.sh dev             (MODIFICA: aplica perfil)
+  ../cambiar/linux/cambiar-skills.sh dev+web         (MODIFICA: combina perfiles)
+  ../cambiar/linux/cambiar-skills.sh                 (MODIFICA: menu interactivo)
+  ./ver-skills.sh                     (SOLO LECTURA: perfil activo)
+  ./ver-skills.sh listar              (SOLO LECTURA: skills y efecto actual)
+  (compatibilidad: ../cambiar/linux/apply-profile.sh --profile dev / status / list)
+
+Perfiles: dev, security, python, web, caveman, testing, gaming, optimize, refactor,
+review, minimal, tokens, memory, docs, database, frontend, debug, quick, full, off.
+
+Combinar perfiles:
+- Usa + (o coma en PowerShell): dev+web, dev+web+python, -Profile dev,web.
+- Tambien puedes repetir --profile: --profile dev --profile web.
+- En el menu escribe 1+4 o dev+web.
+- Se unen los include y los exclude. Si una skill esta incluida por uno y excluida
+  por otro, GANA exclude y se muestra un aviso.
+- full + otro: permite todo menos los bloqueos del otro. off + otro: bloquea todo.
+- status reconoce la combinacion y muestra dev+web (o "(personalizado)").
+
+Como funciona:
+- Perfiles con "include": lista blanca. Se deniega todo y se permite lo incluido.
+- Perfiles solo con "exclude": lista negra. Se permite todo y se bloquea lo excluido.
+- full: permite todo. off: bloquea todo.
+- Se conservan comentarios, providers, model y permisos que no sean de skills.
+- Se crea opencode.jsonc.bak antes de escribir.
+- Si el JSONC es invalido, NO se escribe nada.
+
+5. VERIFICAR EN OPENCODE
+- Abre OpenCode.
+- /reload si no aparecen.
+- Las skills activas se anuncian al modelo.
+- .\windows\ver-skills.cmd listar muestra "no instalada" si el ID del perfil no esta en disco.
+
+6. ACTIVAR/DESACTIVAR MANUALMENTE (formato V2)
+
+Edita opencode.jsonc. El campo correcto es "permissions" (plural) y es un array:
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "skill", "resource": "*", "effect": "deny" },
+    { "action": "skill", "resource": "caveman", "effect": "allow" }
+  ]
+
+Gana la ULTIMA regla que coincida. Por eso las excepciones van despues de la regla general.
+
+NO uses el formato V1:
+  "permission": { "skill": { "*": "allow" } }   <-- incorrecto en V2
+
+7. DESACTIVAR SIN ANUNCIAR (autoinvoke)
+En el SKILL.md de la skill:
+  metadata:
+    opencode/autoinvoke: false
+
+La skill sigue registrada pero no se anuncia al modelo.
+
+8. REACTIVAR UNA SKILL
+Quita la regla deny o ejecuta un perfil que la incluya:
+  .\cambiar\windows\cambiar-skills.cmd -Profile full
+
+9. DESACTIVAR TODAS
+  .\cambiar\windows\cambiar-skills.cmd -Profile off
+
+10. NOTAS
+- Borrar la carpeta tambien funciona, pero pierdes la skill.
+- Con deny la skill sigue en disco y se reactiva en segundos.
+- Evita duplicar IDs entre fuentes; si dos repos definen el mismo ID, gana la de mayor
+  precedencia.
+- caveman choca con writing-plans/deep-research (respuestas cortas vs detalle). Usa
+  perfiles para no tenerlos activos a la vez.
+- No edites opencode.jsonc con Set-Content -Encoding UTF8 en PowerShell 5.1: agrega BOM.
+  Usa apply-profile.
+
+11. EXTRAS: MEMPALACE + PROVIDERS
+
+Instalar MemPalace:
+  Windows: cd windows ; .\install-extras.ps1
+  Linux:   cd linux   ; ./install-extras.sh
+Instala skills: mempalace, mempalace-recall, mempalace-task.
+
+Servidor MCP de MemPalace: revisa su README y registralo con:
+  opencode mcp add <nombre> --global --url <url>
+
+Providers en opencode.jsonc (formato V2):
+  "providers": {
+    "freellm": {
+      "name": "FreeLLM",
+      "env": ["FREELLM_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://<endpoint-freellm>/v1"
+      },
+      "models": {
+        "default": {}
+      }
+    },
+    "free-claude-code": {
+      "name": "Free Claude Code",
+      "env": ["FREE_CLAUDE_CODE_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8082/v1"
+      },
+      "models": {
+        "default": {}
+      }
+    }
+  }
+
+Uso: model: "freellm/<modelo>" o "free-claude-code/<modelo>".
+Cambia "default" por el ID real de modelo que exponga cada servicio.
+
+12. SERVICIOS EXTERNOS (free-claude-code / freellmapi)
+
+Windows: C:\Users\<tu-usuario>\.local\share\opencode\services\
+Linux:   ~/.local/share/opencode/services/
+
+Clonar repos (best effort):
+  Windows: cd windows ; .\install-services.ps1
+  Linux:   cd linux   ; ./install-services.sh
+
+Pasos manuales:
+  1. Entra a cada carpeta clonada.
+  2. Sigue su README para instalar dependencias y arrancar el servidor.
+  3. Anota el puerto/URL (ej. http://localhost:PORT).
+  4. Pon esa URL en settings.baseURL del provider (seccion 11).
+  5. Define las variables de entorno de API key si aplica.
+
+13. PERFILES Y SKILLS INCLUIDAS
+
+- dev: Para programar en general: debug, tests, planes, buenas practicas.
+  Incluye: systematic-debugging, test-driven-development, writing-plans,
+  verification-before-completion, coding-standards, backend-patterns, mempalace,
+  mempalace-recall
+- security: Para revisar seguridad y base de datos Postgres.
+  Incluye: security-review, postgres-patterns
+- python: Para codigo y pruebas en Python.
+  Incluye: python-patterns, python-testing
+- web: Para diseno de interfaz y pruebas en navegador.
+  Incluye: frontend-design, browser-qa, webapp-testing
+- caveman: Para respuestas cortas y delegacion compacta.
+  Incluye: cavecrew, caveman, caveman-commit, caveman-compress, caveman-explore,
+  caveman-review, investigate-first, safe-refactor, surgical-patch
+- testing: Para escribir tests y verificar antes de terminar.
+  Incluye: test-driven-development, verification-before-completion
+- gaming: Quita caveman e investigacion (menos ruido).
+  Excluye: caveman, deep-research
+- optimize: Para optimizar codigo y reducir lineas.
+  Incluye: coding-standards, backend-patterns, verification-before-completion
+- refactor: Para refactorizar sin romper nada.
+  Incluye: systematic-debugging, coding-standards, verification-before-completion
+- review: Para revisar codigo y seguridad.
+  Incluye: security-review, coding-standards
+- minimal: Bloquea las skills mas ruidosas (caveman, investigacion, navegador).
+  Excluye: caveman, deep-research, browser-qa, webapp-testing
+- tokens: Solo caveman (ultra breve).
+  Incluye: caveman
+- memory: Memoria persistente (MemPalace).
+  Incluye: mempalace, mempalace-recall, mempalace-task
+- docs: Para escribir documentacion.
+  Incluye: writing-plans
+- database: Para base de datos y Python.
+  Incluye: postgres-patterns, python-patterns, python-testing
+- frontend: Solo diseno de interfaz (frontend).
+  Incluye: frontend-design
+- debug: Para depurar y arreglar rapido.
+  Incluye: systematic-debugging, investigate-first, surgical-patch, caveman-explore
+- quick: Lo minimo: caveman + arreglos quirurgicos.
+  Incluye: caveman, surgical-patch
+- full: Todas las skills activas.
+- off: Todo apagado.
+
+14. SOLUCION DE PROBLEMAS
+
+- "No se puede cargar el archivo ... porque la ejecucion de scripts esta deshabilitada":
+  usa los .cmd (invocan PowerShell con -ExecutionPolicy Bypass) o ejecuta:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\script.ps1
+
+- "A parameter cannot be found that matches parameter name 'Profile'":
+  estabas usando un script viejo. Ahora apply-profile.ps1 si acepta -Profile.
+
+- opencode.jsonc invalido o hay que "crear un archivo nuevo":
+  apply-profile valida antes de escribir y deja opencode.jsonc.bak. Si tu archivo ya
+  estaba roto, corrigelo o restaura el .bak; luego vuelve a aplicar el perfil.
+
+- Node.js viejo:
+  El CLI skills exige Node.js 22.20+. Actualiza Node y reintenta.
+
+- Las skills no aparecen:
+  .\windows\ver-skills.cmd listar
+  Revisa que el ID coincida con la carpeta en ~/.config/opencode/skills.

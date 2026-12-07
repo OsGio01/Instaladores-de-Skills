@@ -1,0 +1,22 @@
+free-claude-code
+Windows PowerShell:
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.ps1")))
+macOS/Linux:
+curl -fsSL "https://raw.githubusercontent.com/Alishahryar1/free-claude-code/main/scripts/install.sh" | sh
+Start FCC
+Windows
+Open Free Claude Code from your desktop or Start menu.
+macOS
+Open Free Claude Code from your desktop or Applications folder.
+Linux
+Run:
+fcc-server
+Claude Code:
+fcc-claude
+si no se ejecuta este no funciona
+OpenCode 2:
+fcc-opencode
+
+Abre el archivo 
+(Windows: C:\Users\<tu-usuario>\.config\opencode\opencode.jsonc; 
+Linux: ~/.config/opencode/opencode.jsonc).
